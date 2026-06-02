@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<link href="https://fonts.cdnfonts.com/css/digital-7-mono" rel="stylesheet">
+    <title>SVG</title>
+	<style>
+		#s1{
+		 font-family: 'Digital-7 Mono', sans-serif;
+		}
+		#a{
+			border:1px solid red;
+			width:810px;
+			height:400px;
+			position: absolute;
+		}
+		#b{
+		  position: absolute;
+		  left: 10%;
+		  top: 20%;
+		}
+		.image{
+		  position: absolute;
+		  left: 0%;
+		  top: 0%;
+		  z-index: -1;
+		  width:100%;
+		}
+	</style>
+</head>
+<body>
+
+	<div id='a'>
+		<input id='b' type='range' value='10' min='0' max='91' disabled>
+		<object class='image' id="svgObject" type="image/svg+xml" data="esteira.svg"></object>
+	</div>
+
+    <script>
+		let bola;
+		const rangeInput = document.getElementById("b");
+		const svgObject = document.getElementById('svgObject');
+
+		// Função que atualiza a posição e cor da bola
+		function atualizarValor() {
+			if (!bola) return; // Proteção caso a bola ainda não tenha sido mapeada
+			
+			let value = rangeInput.value;
+			bola.setAttribute("cx", value);
+			
+			if (value < 50) {
+				bola.style.fill = "gray";
+			} else {
+				bola.style.fill = "green";
+			}
+		}
+
+		// Adiciona o evento para o controle de range
+		rangeInput.addEventListener("input", atualizarValor);
+		
+		// O SEGREDO ESTÁ AQUI: Evento disparado assim que o arquivo SVG termina de carregar
+		svgObject.addEventListener("load", function() {
+			const svgDoc = svgObject.contentDocument;
+			// Busca a bola dentro do SVG carregado
+			bola = svgDoc.getElementById('bola');
+			if (bola) {
+				bola.style.fill = "gray";
+				// Ativa o input de range agora que o SVG está pronto para manipulação
+				rangeInput.disabled = false;
+				// Sincroniza a posição inicial do SVG com o valor padrão do input (10)
+				atualizarValor();
+			} else {
+				console.error("Elemento '#bola' não foi encontrado dentro do SVG.");
+			}
+		});
+    </script>
+</body>
+</html>
